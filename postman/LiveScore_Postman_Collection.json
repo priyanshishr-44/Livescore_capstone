@@ -1,0 +1,244 @@
+{
+  "info": {
+    "name": "LiveScore – Local Tournament Scoreboard API",
+    "description": "Complete Postman collection for Authentication, Tournaments, Teams, Matches, Live Scoring, Standings, Highlights, and Admin Moderation.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "accessToken", "value": "" },
+    { "key": "tournamentId", "value": "" },
+    { "key": "teamAId", "value": "" },
+    { "key": "teamBId", "value": "" },
+    { "key": "matchId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tournament Organiser\",\n  \"email\": \"organiser@example.com\",\n  \"password\": \"SecurePass123\",\n  \"role\": \"organiser\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"organiser@example.com\",\n  \"password\": \"SecurePass123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/refresh"
+          }
+        },
+        {
+          "name": "Current User Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Tournaments & Admin Approval",
+      "item": [
+        {
+          "name": "List Approved Tournaments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tournaments"
+          }
+        },
+        {
+          "name": "Create Tournament",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/tournaments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"City Super T20 Cup\",\n  \"sport\": \"Cricket\",\n  \"location\": \"Central Stadium\",\n  \"format\": \"League + Playoffs\",\n  \"startDate\": \"2026-12-01\",\n  \"endDate\": \"2026-12-15\",\n  \"maxOvers\": 20,\n  \"description\": \"Annual inter-college T20 championship.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Approve Tournament (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/tournaments/{{tournamentId}}/approve"
+          }
+        },
+        {
+          "name": "Reject Tournament (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/tournaments/{{tournamentId}}/reject",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Incomplete venue details\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Teams",
+      "item": [
+        {
+          "name": "Create Team",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/teams",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tournamentId\": \"{{tournamentId}}\",\n  \"name\": \"Northside Strikers\",\n  \"shortName\": \"NSS\",\n  \"primaryColor\": \"#1D4ED8\",\n  \"captainName\": \"Rohan Verma\",\n  \"players\": [\n    { \"name\": \"Rohan Verma\", \"role\": \"Captain\" },\n    { \"name\": \"Karan Mehta\", \"role\": \"All-rounder\" }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "List Teams",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/teams"
+          }
+        },
+        {
+          "name": "Get Team Profile & Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/teams/{{teamAId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Matches & Live Scoring",
+      "item": [
+        {
+          "name": "Schedule Match",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/matches",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tournamentId\": \"{{tournamentId}}\",\n  \"teamAId\": \"{{teamAId}}\",\n  \"teamBId\": \"{{teamBId}}\",\n  \"scorerId\": \"REPLACE_WITH_SCORER_USER_ID\",\n  \"venue\": \"Pitch 1\",\n  \"scheduledAt\": \"2026-12-02T14:00:00.000Z\",\n  \"isFeatured\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Start Match",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/matches/{{matchId}}/start",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"battingFirst\": \"teamA\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Record Live Cricket Score (4 Runs)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/scoring/{{matchId}}/action",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"4\",\n  \"playerName\": \"Rohan Verma\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Fetch Live Scorecard",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/scoring/{{matchId}}"
+          }
+        },
+        {
+          "name": "Complete Match & Calculate Winner",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/matches/{{matchId}}/complete"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Standings & Admin Stats",
+      "item": [
+        {
+          "name": "Tournament Points Table (Aggregation)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/stats/standings/{{tournamentId}}"
+          }
+        },
+        {
+          "name": "Top Teams Leaderboard",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/stats/top-teams"
+          }
+        },
+        {
+          "name": "Admin Platform Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/admin/stats"
+          }
+        }
+      ]
+    }
+  ]
+}

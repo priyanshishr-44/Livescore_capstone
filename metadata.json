@@ -1,0 +1,6 @@
+{
+  "name": "LiveScore – Local Tournament Scoreboard",
+  "description": "Every Match. Every Moment. Live. Full-stack real-time local tournament scoreboard and management platform for Cricket, Football, and Kabaddi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
